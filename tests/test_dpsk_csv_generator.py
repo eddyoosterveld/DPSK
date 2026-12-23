@@ -3,7 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from dpsk_csv_generator import HEADER, generate_csv_files, safe_filename
+from dpsk_csv_generator import (
+    HEADER,
+    collect_entries,
+    entries_to_networks,
+    generate_csv_files,
+    safe_filename,
+)
 
 
 class DpskCsvGeneratorTests(unittest.TestCase):
@@ -93,6 +99,47 @@ class DpskCsvGeneratorTests(unittest.TestCase):
 
     def test_safe_filename(self):
         self.assertEqual(safe_filename("Guest WiFi/2026"), "Guest_WiFi_2026.csv")
+
+    def test_interactive_entries_can_share_one_csv(self):
+        answers = iter(
+            [
+                "wifi",
+                "10",
+                "user-1",
+                "j",
+                "wifi",
+                "20",
+                "user-2",
+                "n",
+            ]
+        )
+        passwords = iter(["TestPass123!", "TestPass456!"])
+
+        entries = collect_entries(
+            input_func=lambda _: next(answers),
+            password_func=lambda _: next(passwords),
+        )
+        paths = generate_csv_files(entries_to_networks(entries), self.output_dir)
+
+        self.assertEqual([path.name for path in paths], ["wifi.csv"])
+        rows = self.read_rows(self.output_dir / "wifi.csv")
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[1][0], "user-1")
+        self.assertEqual(rows[1][4], "10")
+        self.assertEqual(rows[2][0], "user-2")
+        self.assertEqual(rows[2][4], "20")
+
+    def test_interactive_empty_password_is_generated(self):
+        answers = iter(["wifi", "10", "user-1", "n"])
+        passwords = iter([""])
+
+        entries = collect_entries(
+            input_func=lambda _: next(answers),
+            password_func=lambda _: next(passwords),
+        )
+
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(len(entries[0]["passphrase"]), 16)
 
 
 if __name__ == "__main__":

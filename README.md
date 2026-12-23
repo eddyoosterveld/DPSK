@@ -8,15 +8,26 @@ Een Python-programma om per wifi-netwerk een CSV-bestand te genereren voor het D
 #Username,Number of devices,MAC Address,Passphrase,VLAN ID,Passphrase Expiration
 ```
 
-## Gebruik
+## Interactief gebruik
+
+```bash
+python3 dpsk_csv_generator.py --output-dir output
+```
+
+Op Windows kun je `py` in plaats van `python3` gebruiken.
+
+Het script vraagt om een wifi-naam, VLAN, gebruikersnaam en wachtwoord. Na elke input vraag het: `Wil je nog een DPSK-input aanmaken?`.
+
+- Bij dezelfde SSID wordt een extra regel aan dezelfde CSV toegevoegd.
+- Bij een andere SSID wordt een eigen CSV gemaakt.
+- Leeg laten bij het wachtwoord genereert automatisch een uniek wachtwoord van 16 letters en cijfers.
+- Wachtwoordinvoer wordt niet zichtbaar tijdens het typen.
+
+## Optioneel: JSON-invoer
 
 ```bash
 python3 dpsk_csv_generator.py examples/networks.json --output-dir output
 ```
-
-Het programma maakt één CSV per wifi-netwerk en print de bestandsnamen. Het gebruikt alleen de Python-standaardbibliotheek.
-
-## Invoer
 
 Het JSON-bestand bevat een `networks`-lijst. Elk netwerk heeft een `ssid`, een `vlan` en een niet-lege `users`-lijst.
 
@@ -41,8 +52,9 @@ Per gebruiker zijn deze velden beschikbaar:
 
 - `username`: verplicht.
 - `number_of_devices`: optioneel, standaard `1`.
+- `vlan`: optioneel; overschrijft het VLAN van het netwerk voor deze gebruiker.
 - `mac_address`: optioneel.
-- `passphrase`: optioneel; zonder dit veld wordt een uniek wachtwoord van 16 letters en cijfers gegenereerd.
+- `passphrase`: optioneel; zonder dit veld wordt een uniek wachtwoord gegenereerd.
 - `passphrase_expiration`: optioneel.
 
 Controleer of gegenereerde wachtwoorden passen bij het wachtwoordformaat van het doel-WLAN in Ruckus Unleashed.
