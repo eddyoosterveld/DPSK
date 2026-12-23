@@ -101,7 +101,9 @@ class DpskCsvGeneratorTests(unittest.TestCase):
         self.assertEqual(safe_filename("Guest WiFi/2026"), "Guest_WiFi_2026.csv")
 
     def test_interactive_entries_can_share_one_csv(self):
-        answers = iter(["wifi", "10", "j", "wifi", "20", "n"])
+        answers = iter(
+            ["wifi", "10", "user-1", "j", "wifi", "20", "user-2", "n"]
+        )
         passwords = iter(["TestPass123!", "TestPass456!"])
 
         entries = collect_entries(
@@ -113,13 +115,13 @@ class DpskCsvGeneratorTests(unittest.TestCase):
         self.assertEqual([path.name for path in paths], ["wifi.csv"])
         rows = self.read_rows(self.output_dir / "wifi.csv")
         self.assertEqual(len(rows), 3)
-        self.assertEqual(rows[1][0], "wifi-user-1")
+        self.assertEqual(rows[1][0], "user-1")
         self.assertEqual(rows[1][4], "10")
-        self.assertEqual(rows[2][0], "wifi-user-2")
+        self.assertEqual(rows[2][0], "user-2")
         self.assertEqual(rows[2][4], "20")
 
     def test_interactive_empty_password_is_generated(self):
-        answers = iter(["wifi", "10", "n"])
+        answers = iter(["wifi", "10", "user-1", "n"])
         passwords = iter([""])
 
         entries = collect_entries(
@@ -128,10 +130,10 @@ class DpskCsvGeneratorTests(unittest.TestCase):
         )
 
         self.assertEqual(len(entries), 1)
-        self.assertEqual(entries[0]["username"], "wifi-user-1")
+        self.assertEqual(entries[0]["username"], "user-1")
         self.assertEqual(len(entries[0]["passphrase"]), 16)
 
-    def test_missing_json_username_is_generated(self):
+    def test_missing_json_username_is_rejected(self):
         networks = [
             {
                 "ssid": "wifi",
@@ -143,12 +145,8 @@ class DpskCsvGeneratorTests(unittest.TestCase):
             }
         ]
 
-        generate_csv_files(networks, self.output_dir)
-
-        rows = self.read_rows(self.output_dir / "wifi.csv")
-        self.assertEqual(
-            [row[0] for row in rows[1:]], ["wifi-user-1", "wifi-user-2"]
-        )
+        with self.assertRaises(ValueError):
+            generate_csv_files(networks, self.output_dir)
 
 
 if __name__ == "__main__":

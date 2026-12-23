@@ -16,7 +16,7 @@ python3 dpsk_csv_generator.py --output-dir output
 
 Op Windows kun je `py` in plaats van `python3` gebruiken.
 
-Het script vraagt om een wifi-naam, VLAN en wachtwoord. Je typt geen gebruikersnaam; het programma maakt automatisch namen zoals `Gast-user-1` aan.
+Het script vraagt om een wifi-naam, VLAN, gebruikersnaam en wachtwoord. Vul zelf een gebruikersnaam in, bijvoorbeeld `Gast-user-1`.
 
 Na elke input vraag het script: `Wil je nog een DPSK-input aanmaken?`.
 
@@ -44,6 +44,7 @@ Het JSON-bestand bevat een `networks`-lijst. Elk netwerk heeft een `ssid`, een `
       "vlan": 10,
       "users": [
         {
+          "username": "wifi-user-1",
           "number_of_devices": 1
         }
       ]
@@ -54,7 +55,7 @@ Het JSON-bestand bevat een `networks`-lijst. Elk netwerk heeft een `ssid`, een `
 
 Per gebruiker zijn deze velden beschikbaar:
 
-- `username`: optioneel; wanneer weggelaten wordt een naam zoals `wifi-user-1` automatisch gemaakt.
+- `username`: verplicht; vul zelf een herkenbare naam in.
 - `number_of_devices`: optioneel, standaard `1`.
 - `vlan`: optioneel; overschrijft het VLAN van het netwerk voor deze gebruiker.
 - `mac_address`: optioneel.
