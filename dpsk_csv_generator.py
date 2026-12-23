@@ -59,12 +59,14 @@ def build_rows(network):
     network_vlan = network["vlan"]
     rows = []
     used_passphrases = set()
-    for user in network["users"]:
+    for index, user in enumerate(network["users"], start=1):
         if not isinstance(user, dict):
             raise ValueError(f"Elke gebruiker in '{ssid}' moet een JSON-object zijn.")
         username = user.get("username")
-        if not isinstance(username, str) or not username.strip():
-            raise ValueError(f"Elke gebruiker in '{ssid}' heeft een niet-lege 'username' nodig.")
+        if username is None or (isinstance(username, str) and not username.strip()):
+            username = f"{ssid}-user-{index}"
+        elif not isinstance(username, str):
+            raise ValueError(f"De gebruikersnaam voor '{ssid}' moet tekst zijn.")
         number_of_devices = user.get("number_of_devices", 1)
         if (
             isinstance(number_of_devices, bool)
@@ -173,12 +175,10 @@ def confirm(message, input_func):
 def prompt_entry(input_func, password_func, used_passphrases):
     ssid = prompt_text("Wifi-naam (SSID): ", input_func)
     vlan = prompt_vlan(input_func)
-    username = prompt_text("Gebruikersnaam: ", input_func)
     passphrase = prompt_passphrase(password_func, used_passphrases)
     return {
         "ssid": ssid,
         "vlan": vlan,
-        "username": username,
         "passphrase": passphrase,
     }
 
@@ -186,8 +186,12 @@ def prompt_entry(input_func, password_func, used_passphrases):
 def collect_entries(input_func=input, password_func=getpass.getpass):
     entries = []
     used_passphrases = set()
+    ssid_counts = {}
     while True:
         entry = prompt_entry(input_func, password_func, used_passphrases)
+        count = ssid_counts.get(entry["ssid"], 0) + 1
+        ssid_counts[entry["ssid"]] = count
+        entry["username"] = f"{entry['ssid']}-user-{count}"
         entries.append(entry)
         used_passphrases.add(entry["passphrase"])
         if not confirm("Wil je nog een DPSK-input aanmaken?", input_func):

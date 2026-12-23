@@ -5,11 +5,9 @@
       "vlan": 10,
       "users": [
         {
-          "username": "wifi-user-1",
           "number_of_devices": 1
         },
         {
-          "username": "wifi-user-2",
           "number_of_devices": 2
         }
       ]
@@ -19,7 +17,6 @@
       "vlan": 20,
       "users": [
         {
-          "username": "iot-user-1",
           "number_of_devices": 1,
           "mac_address": "02:00:00:00:00:01"
         }
